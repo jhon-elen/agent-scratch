@@ -10,7 +10,7 @@ ARG PYTHON_IMAGE=python:3.12-alpine
 
 FROM ${PYTHON_IMAGE} AS base
 # uv desde PyPI (no desde ghcr.io): una fuente menos a habilitar en redes corporativas
-RUN pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org uv==0.11.28
+RUN pip install --no-cache-dir --disable-pip-version-check uv==0.11.28
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=0 \
@@ -23,8 +23,7 @@ FROM base AS builder
 # capa de dependencias: solo se reconstruye si cambian pyproject.toml o uv.lock
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-install-project  \
-    --allow-insecure-host pypi.org --allow-insecure-host files.pythonhosted.org
+    uv sync --frozen --no-dev --no-install-project
 COPY README.md ./
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -33,9 +32,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM builder AS test
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-editable --allow-insecure-host pypi.org --allow-insecure-host files.pythonhosted.org
+    uv sync --frozen --no-editable
 COPY tests ./tests
 COPY dev ./dev
+COPY evals ./evals
 CMD ["pytest", "-q", "-p", "no:cacheprovider"]
 
 

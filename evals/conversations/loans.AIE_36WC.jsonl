@@ -1,0 +1,1 @@
+{"id": "loans-AIE36WC", "turns": [{"message": "Soy el cliente CUS-1001, ¿hasta cuánto me pueden prestar?", "expected_intent": "data_query", "expected_tools": ["get_credit_profile"]}, {"message": "Simula la cuota de ese monto a 24 meses", "expected_intent": "data_query", "expected_tools": ["simulate_installment"]}]}
